@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Блотто // Дуэль — плейтест</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12161C;
+  --panel:#1B212A;
+  --panel-2:#222A35;
+  --line:#2E3947;
+  --ink:#E9E4D6;
+  --ink-dim:#8C96A3;
+  --ink-faint:#5A6570;
+  --a:#4FC79E;
+  --a-deep:#173A31;
+  --b:#F08B62;
+  --b-deep:#41231A;
+  --gold:#D9B36C;
+  --danger:#E06A5A;
+  --r:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink);font-family:'Manrope',sans-serif;min-height:100%}
+body{display:flex;justify-content:center}
+#app{width:100%;max-width:480px;padding:20px 16px 48px;position:relative}
+h1,h2,.display{font-family:'Russo One',sans-serif;font-weight:400;letter-spacing:.02em}
+.mono{font-family:'JetBrains Mono',monospace}
+.screen{display:none;animation:fade .3s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px}
+.title{font-size:30px;line-height:1.15;margin-bottom:4px}
+.title .slash{color:var(--gold)}
+.sub{color:var(--ink-dim);font-size:14px;line-height:1.55}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stack>*+*{margin-top:14px}
+
+label.fld{display:block;font-size:12px;color:var(--ink-dim);margin-bottom:6px;letter-spacing:.06em;text-transform:uppercase}
+input[type=text]{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-family:'Manrope';font-size:16px;padding:11px 12px;outline:none}
+input[type=text]:focus{border-color:var(--ink-dim)}
+.name-a input{border-left:3px solid var(--a)}
+.name-b input{border-left:3px solid var(--b)}
+
+button{font-family:'Manrope';font-weight:700;font-size:15px;border:none;border-radius:8px;cursor:pointer;padding:13px 18px;color:var(--bg);background:var(--ink);width:100%;transition:transform .05s ease,opacity .15s}
+button:active{transform:scale(.98)}
+button.ghost{background:transparent;color:var(--ink-dim);border:1px solid var(--line)}
+button.small{width:auto;padding:8px 14px;font-size:13px}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.rules{font-size:13.5px;color:var(--ink-dim);line-height:1.65}
+.rules b{color:var(--ink);font-weight:700}
+details summary{cursor:pointer;font-size:13px;color:var(--gold);letter-spacing:.05em;list-style:none;user-select:none}
+details summary::before{content:'▸ '}
+details[open] summary::before{content:'▾ '}
+details .rules{margin-top:10px}
+
+.handoff{min-height:70vh;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.handoff .who{font-size:34px;margin:14px 0 6px}
+.handoff .who.pa{color:var(--a)}
+.handoff .who.pb{color:var(--b)}
+.handoff .warn{color:var(--ink-faint);font-size:13px;margin-bottom:28px}
+.roundchip{display:inline-block;margin:0 auto 8px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line);border-radius:20px;padding:5px 14px}
+
+.hud{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.hud .left small,.hud .right small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:2px}
+.hud .big{font-size:30px;line-height:1}
+.hud .big.low{color:var(--danger)}
+.hud .right{text-align:right}
+.hud .score{font-size:18px}
+.hud .score .sa{color:var(--a)}
+.hud .score .sb{color:var(--b)}
+
+.front{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.front .frow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.front .fname{font-size:14px;font-weight:700;letter-spacing:.04em}
+.front .fval{font-family:'JetBrains Mono';font-size:13px;color:var(--gold)}
+.front .fval .carry{color:var(--a);font-weight:700}
+.alloc-row{display:flex;align-items:center;gap:10px}
+.alloc-row input[type=range]{flex:1;appearance:none;-webkit-appearance:none;height:26px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:var(--panel-2);border:1px solid var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);margin-top:-10.5px}
+input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:var(--panel-2);border:1px solid var(--line)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:3px solid var(--bg)}
+.stepper{display:flex;align-items:center;gap:2px}
+.stepper button{width:34px;height:34px;padding:0;font-size:18px;background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:7px}
+.aval{font-family:'JetBrains Mono';font-weight:700;font-size:19px;min-width:44px;text-align:center}
+.reserve-note{font-size:12.5px;color:var(--ink-faint);margin:4px 2px 12px;min-height:17px}
+
+.rev-front{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;margin-bottom:10px;opacity:.25;transition:opacity .4s ease,border-color .4s ease}
+.rev-front.open{opacity:1}
+.rev-front.wa.open{border-color:var(--a)}
+.rev-front.wb.open{border-color:var(--b)}
+.rev-front .frow{display:flex;justify-content:space-between;margin-bottom:6px}
+.rev-front .fname{font-size:13px;font-weight:700}
+.rev-front .fval{font-family:'JetBrains Mono';font-size:12px;color:var(--gold)}
+.rev-grid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.rev-grid .num{font-family:'JetBrains Mono';font-size:24px;font-weight:700}
+.rev-grid .num.na{color:var(--a)}
+.rev-grid .num.nb{color:var(--b);text-align:right}
+.rev-grid .num.dim{color:var(--ink-faint);font-weight:400}
+.rev-grid .mid{font-size:11px;letter-spacing:.1em;color:var(--ink-faint);text-transform:uppercase}
+.rev-grid .mid.tka{color:var(--a)}
+.rev-grid .mid.tkb{color:var(--b)}
+.rev-grid .mid.tie{color:var(--gold)}
+.hidden-num{color:var(--ink-faint)}
+
+.verdict{text-align:center;padding:18px 14px;border-radius:var(--r);margin-top:6px;background:var(--panel);border:1px solid var(--line);display:none}
+.verdict.on{display:block;animation:fade .35s ease}
+.verdict .vres{font-size:22px;margin-bottom:4px}
+.verdict .vscore{font-family:'JetBrains Mono';font-size:15px;color:var(--ink-dim)}
+.verdict .vcarry{font-size:12.5px;color:var(--gold);margin-top:6px}
+
+.totalbar{display:flex;justify-content:space-between;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:14px 0}
+.totalbar .tn{font-size:12px;color:var(--ink-dim);max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.totalbar .tt{font-family:'Russo One';font-size:26px}
+.totalbar .ta{color:var(--a)}
+.totalbar .tb{color:var(--b)}
+.totalbar .tsep{color:var(--ink-faint);font-size:18px;padding:0 8px}
+
+table.hist{width:100%;border-collapse:collapse;font-size:12px;font-family:'JetBrains Mono'}
+table.hist th{color:var(--ink-faint);font-weight:400;text-align:center;padding:4px 2px;border-bottom:1px solid var(--line);font-family:'Manrope';font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+table.hist td{text-align:center;padding:5px 2px;border-bottom:1px solid var(--line)}
+table.hist .ra{color:var(--a)}
+table.hist .rb{color:var(--b)}
+table.hist .rv{color:var(--gold)}
+table.hist td.won-a{background:var(--a-deep)}
+table.hist td.won-b{background:var(--b-deep)}
+
+.final{text-align:center;padding:30px 0 10px}
+.final .champ{font-size:32px;margin:10px 0 6px}
+.final .champ.ca{color:var(--a)}
+.final .champ.cb{color:var(--b)}
+.final .champ.cd{color:var(--gold)}
+.final .fscore{font-family:'JetBrains Mono';font-size:20px;color:var(--ink-dim);margin-bottom:24px}
+.footer-note{margin-top:26px;text-align:center;font-size:11.5px;color:var(--ink-faint);letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="screen on" id="scr-setup">
+  <div class="eyebrow">Плейтест · hot-seat · один телефон</div>
+  <h1 class="title">Блотто <span class="slash">//</span> Дуэль</h1>
+  <p class="sub" style="margin-bottom:18px">Тайно распредели 100 солдат по пяти фронтам. Вскрытие одновременное. Побеждает сумма очков за три раунда.</p>
+  <div class="card stack">
+    <div class="name-a"><label class="fld" for="nameA">Игрок A</label><input type="text" id="nameA" placeholder="Кирилл" maxlength="14"></div>
+    <div class="name-b"><label class="fld" for="nameB">Игрок B</label><input type="text" id="nameB" placeholder="Соперник" maxlength="14"></div>
+    <button onclick="startMatch()">Начать матч</button>
+    <details>
+      <summary>Полные правила</summary>
+      <div class="rules">
+        <b>Армия.</b> 100 солдат на раунд у каждого. Нераспределённые — сгорают.<br>
+        <b>Фронты.</b> Ценности 2/3/3/3/4 очка, каждый раунд перемешиваются заново.<br>
+        <b>Бой.</b> Фронт берёт тот, кто послал больше. Ровно — очки фронта переносятся на тот же фронт в следующий раунд.<br>
+        <b>Матч.</b> 3 раунда, побеждает сумма очков. Равенство — дополнительные раунды до разницы.
+      </div>
+    </details>
+  </div>
+  <div class="footer-note">прототип для проверки меты · передавайте телефон честно</div>
+</section>
+
+<section class="screen" id="scr-handoff">
+  <div class="handoff">
+    <div><span class="roundchip" id="ho-round"></span></div>
+    <div class="eyebrow" style="text-align:center">Передай телефон</div>
+    <div class="who display" id="ho-name"></div>
+    <div class="warn">Второй игрок — отвернись. Приказы запечатаны.</div>
+    <button id="ho-btn"></button>
+  </div>
+</section>
+
+<section class="screen" id="scr-alloc">
+  <div class="hud">
+    <div class="left"><small>В резерве</small><div class="big mono" id="al-left">100</div></div>
+    <div class="right"><small id="al-round"></small><div class="score display" id="al-player"></div></div>
+  </div>
+  <div id="al-fronts"></div>
+  <div class="reserve-note" id="al-note"></div>
+  <button id="al-confirm" onclick="confirmAlloc()">Запечатать приказ</button>
+</section>
+
+<section class="screen" id="scr-reveal">
+  <div class="eyebrow" id="rv-round" style="text-align:center"></div>
+  <h2 class="title" style="font-size:22px;text-align:center;margin-bottom:14px">Вскрытие приказов</h2>
+  <div id="rv-fronts"></div>
+  <div class="verdict" id="rv-verdict">
+    <div class="vres display" id="rv-res"></div>
+    <div class="vscore" id="rv-score"></div>
+    <div class="vcarry" id="rv-carry"></div>
+  </div>
+  <div class="totalbar" id="rv-totalbar" style="display:none">
+    <span class="tn" id="rv-tna"></span>
+    <span><span class="tt ta" id="rv-tta">0</span><span class="tsep">:</span><span class="tt tb" id="rv-ttb">0</span></span>
+    <span class="tn" id="rv-tnb" style="text-align:right"></span>
+  </div>
+  <div id="rv-actions" style="display:none" class="stack">
+    <button id="rv-next"></button>
+    <details id="rv-hist-wrap">
+      <summary>Журнал раскладок</summary>
+      <div style="overflow-x:auto;margin-top:10px"><div id="rv-hist"></div></div>
+    </details>
+  </div>
+</section>
+
+<section class="screen" id="scr-final">
+  <div class="final">
+    <div class="eyebrow">Матч завершён</div>
+    <div class="champ display" id="fin-champ"></div>
+    <div class="fscore" id="fin-score"></div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="eyebrow" style="margin-bottom:10px">Журнал матча</div>
+    <div style="overflow-x:auto"><div id="fin-hist"></div></div>
+  </div>
+  <button onclick="rematch()">Новый матч</button>
+  <div class="footer-note">после 2–3 матчей спроси обоих: менялась ли твоя стратегия и почему?</div>
+</section>
+
+</div>
+<script>
+'use strict';
+const BASE_VALUES=[2,3,3,3,4];
+const ARMY=100;
+const ROUNDS=3;
+const G={names:['',''],round:1,vals:[],carry:[0,0,0,0,0],alloc:[null,null],cur:0,totals:[0,0],history:[],sudden:false};
+
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0);}
+function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+function fval(i){return G.vals[i]+G.carry[i];}
+function roundLabel(){return G.sudden?'Доп. раунд '+(G.round-ROUNDS):'Раунд '+G.round+' из '+ROUNDS;}
+
+function startMatch(){
+  G.names[0]=($('nameA').value.trim()||'Игрок A');
+  G.names[1]=($('nameB').value.trim()||'Игрок B');
+  G.round=1;G.totals=[0,0];G.carry=[0,0,0,0,0];G.history=[];G.sudden=false;
+  beginRound();
+}
+function beginRound(){
+  G.vals=shuffle(BASE_VALUES);
+  G.alloc=[null,null];G.cur=0;
+  handoff();
+}
+function handoff(){
+  const p=G.cur;
+  $('ho-round').textContent=roundLabel();
+  const who=$('ho-name');
+  who.textContent=G.names[p];
+  who.className='who display '+(p===0?'pa':'pb');
+  $('ho-btn').textContent='Я '+G.names[p]+' — открыть фронты';
+  $('ho-btn').onclick=()=>openAlloc();
+  show('scr-handoff');
+}
+
+let work=[20,20,20,20,20];
+function openAlloc(){
+  work=[20,20,20,20,20];
+  const p=G.cur;
+  $('al-round').textContent=roundLabel();
+  const pl=$('al-player');
+  pl.textContent=G.names[p];
+  pl.style.color=p===0?'var(--a)':'var(--b)';
+  const box=$('al-fronts');box.innerHTML='';
+  for(let i=0;i<5;i++){
+    const carry=G.carry[i];
+    const d=document.createElement('div');
+    d.className='front';
+    d.innerHTML=
+      '<div class="frow"><span class="fname">Фронт '+(i+1)+'</span>'+
+      '<span class="fval">×'+G.vals[i]+(carry?' <span class="carry">+'+carry+' перенос</span>':'')+'</span></div>'+
+      '<div class="alloc-row">'+
+      '<div class="stepper"><button type="button" aria-label="минус" onclick="bump('+i+',-1)">−</button></div>'+
+      '<input type="range" min="0" max="100" step="1" value="20" id="rg'+i+'" aria-label="Солдаты на фронт '+(i+1)+'" oninput="slide('+i+',this)">'+
+      '<div class="stepper"><button type="button" aria-label="плюс" onclick="bump('+i+',1)">+</button></div>'+
+      '<div class="aval" id="av'+i+'">20</div></div>';
+    box.appendChild(d);
+  }
+  refreshAlloc();
+  show('scr-alloc');
+}
+function clampSet(i,v){
+  const others=work.reduce((a,x,j)=>j===i?a:a+x,0);
+  v=Math.max(0,Math.min(v,ARMY-others));
+  work[i]=v;
+  $('rg'+i).value=v;
+  $('av'+i).textContent=v;
+  refreshAlloc();
+}
+function slide(i,el){clampSet(i,parseInt(el.value,10)||0);}
+function bump(i,d){clampSet(i,work[i]+d);}
+function refreshAlloc(){
+  const used=work.reduce((a,b)=>a+b,0);
+  const left=ARMY-used;
+  const el=$('al-left');
+  el.textContent=left;
+  el.classList.toggle('low',left>0);
+  $('al-note').textContent=left>0?left+' солдат останутся в резерве и сгорят.':'';
+}
+function confirmAlloc(){
+  G.alloc[G.cur]=work.slice();
+  if(G.cur===0){G.cur=1;handoff();}
+  else{startReveal();}
+}
+
+function startReveal(){
+  $('rv-round').textContent=roundLabel();
+  $('rv-verdict').classList.remove('on');
+  $('rv-totalbar').style.display='none';
+  $('rv-actions').style.display='none';
+  const [A,B]=G.alloc;
+  const order=[...Array(5).keys()].sort((a,b)=>(fval(a)-fval(b))||(a-b));
+  const box=$('rv-fronts');box.innerHTML='';
+  const rows=[];
+  for(const i of order){
+    const win=A[i]>B[i]?0:(B[i]>A[i]?1:2);
+    const d=document.createElement('div');
+    d.className='rev-front '+(win===0?'wa':win===1?'wb':'');
+    d.innerHTML=
+      '<div class="frow"><span class="fname">Фронт '+(i+1)+'</span><span class="fval">×'+G.vals[i]+(G.carry[i]?'+'+G.carry[i]:'')+'</span></div>'+
+      '<div class="rev-grid">'+
+      '<span class="num na hidden-num" id="rvA'+i+'">?</span>'+
+      '<span class="mid" id="rvM'+i+'">···</span>'+
+      '<span class="num nb hidden-num" id="rvB'+i+'">?</span></div>';
+    box.appendChild(d);
+    rows.push({i,el:d,win});
+  }
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step=reduced?0:850;
+  rows.forEach((r,k)=>{
+    setTimeout(()=>{
+      r.el.classList.add('open');
+      const ea=$('rvA'+r.i),eb=$('rvB'+r.i),em=$('rvM'+r.i);
+      ea.textContent=A[r.i];eb.textContent=B[r.i];
+      ea.classList.remove('hidden-num');eb.classList.remove('hidden-num');
+      if(r.win===0){em.textContent='взял '+G.names[0];em.className='mid tka';eb.classList.add('dim');}
+      else if(r.win===1){em.textContent='взял '+G.names[1];em.className='mid tkb';ea.classList.add('dim');}
+      else{em.textContent='ничья · перенос';em.className='mid tie';}
+      if(k===rows.length-1)setTimeout(finishReveal,reduced?0:500);
+    },step*(k+1));
+  });
+  show('scr-reveal');
+}
+function finishReveal(){
+  const [A,B]=G.alloc;
+  let sa=0,sb=0;const newCarry=[0,0,0,0,0];const wins=[];
+  for(let i=0;i<5;i++){
+    const v=fval(i);
+    if(A[i]>B[i]){sa+=v;wins[i]=0;}
+    else if(B[i]>A[i]){sb+=v;wins[i]=1;}
+    else{newCarry[i]=v;wins[i]=2;}
+  }
+  G.history.push({round:roundLabel(),vals:G.vals.slice(),carry:G.carry.slice(),A:A.slice(),B:B.slice(),wins,sa,sb});
+  G.totals[0]+=sa;G.totals[1]+=sb;G.carry=newCarry;
+  const res=$('rv-res');
+  if(sa>sb){res.textContent='Раунд за '+G.names[0];res.style.color='var(--a)';}
+  else if(sb>sa){res.textContent='Раунд за '+G.names[1];res.style.color='var(--b)';}
+  else{res.textContent='Раунд вничью';res.style.color='var(--gold)';}
+  $('rv-score').textContent=sa+' : '+sb;
+  const carried=newCarry.reduce((a,b)=>a+b,0);
+  $('rv-carry').textContent=carried?('В следующий раунд переносится '+carried+' очк.'):'';
+  $('rv-verdict').classList.add('on');
+  $('rv-tna').textContent=G.names[0];$('rv-tnb').textContent=G.names[1];
+  $('rv-tta').textContent=G.totals[0];$('rv-ttb').textContent=G.totals[1];
+  $('rv-totalbar').style.display='flex';
+  const done=G.round>=ROUNDS;
+  const tied=G.totals[0]===G.totals[1];
+  const btn=$('rv-next');
+  if(done&&!tied){btn.textContent='Итоги матча';btn.onclick=showFinal;}
+  else if(done&&tied){btn.textContent='Доп. раунд — счёт равный';btn.onclick=()=>{G.sudden=true;G.round++;beginRound();};}
+  else{btn.textContent='Раунд '+(G.round+1);btn.onclick=()=>{G.round++;beginRound();};}
+  renderHist($('rv-hist'));
+  $('rv-actions').style.display='block';
+}
+function renderHist(target){
+  let h='<table class="hist"><tr><th></th>';
+  for(let i=0;i<5;i++)h+='<th>Ф'+(i+1)+'</th>';
+  h+='<th>Очки</th></tr>';
+  for(const r of G.history){
+    h+='<tr><td class="rv" style="text-align:left;white-space:nowrap">'+r.round.replace('Раунд ','Р').replace(' из '+ROUNDS,'').replace('Доп. раунд ','Д')+' ×</td>';
+    for(let i=0;i<5;i++)h+='<td class="rv">'+r.vals[i]+(r.carry[i]?'+'+r.carry[i]:'')+'</td>';
+    h+='<td></td></tr>';
+    h+='<tr><td class="ra" style="text-align:left">'+esc(G.names[0])+'</td>';
+    for(let i=0;i<5;i++)h+='<td class="ra'+(r.wins[i]===0?' won-a':'')+'">'+r.A[i]+'</td>';
+    h+='<td class="ra">'+r.sa+'</td></tr>';
+    h+='<tr><td class="rb" style="text-align:left">'+esc(G.names[1])+'</td>';
+    for(let i=0;i<5;i++)h+='<td class="rb'+(r.wins[i]===1?' won-b':'')+'">'+r.B[i]+'</td>';
+    h+='<td class="rb">'+r.sb+'</td></tr>';
+  }
+  h+='</table>';
+  target.innerHTML=h;
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function showFinal(){
+  const champ=$('fin-champ');
+  if(G.totals[0]>G.totals[1]){champ.textContent=G.names[0];champ.className='champ display ca';}
+  else{champ.textContent=G.names[1];champ.className='champ display cb';}
+  $('fin-score').textContent=G.totals[0]+' : '+G.totals[1];
+  renderHist($('fin-hist'));
+  show('scr-final');
+}
+function rematch(){
+  G.round=1;G.totals=[0,0];G.carry=[0,0,0,0,0];G.history=[];G.sudden=false;
+  beginRound();
+}
+</script>
+</body>
+</html>
